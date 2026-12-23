@@ -1,0 +1,49 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/order_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: saga
+    password: saga
+  jpa:
+    hibernate:
+      ddl-auto: validate   # 表结构只由 Flyway 管理
+    open-in-view: false
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: order-service
+      # 新消费组从最早的消息开始读
+      auto-offset-reset: earliest
+      # 关闭自动提交，由监听容器提交 offset
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      listener:
+        # 每处理完一条提交一次
+        ack-mode: record
+# 超时取消（顶层节点）
+order:
+  timeout:
+    enabled: true
+    pending-seconds: 60
+    scan-interval-ms: 5000
+    batch-size: 100
+
+# Outbox relay 参数
+outbox:
+  relay:
+    enabled: true
+    topic: order.events              # 本服务拥有的主题
+    interval-ms: 200     # 轮询间隔
+    batch-size: 100      # 每批最多发送条数
+    send-timeout-ms: 5000

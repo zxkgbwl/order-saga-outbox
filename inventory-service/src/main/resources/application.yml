@@ -1,0 +1,38 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: inventory-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/inventory_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: saga
+    password: saga
+  jpa:
+    hibernate:
+      ddl-auto: validate   # 表结构只由 Flyway 管理
+    open-in-view: false
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: inventory-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false          # 处理完成后由容器提交 offset
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record                   # 每条消息处理完（含重试/进死信）后再提交
+
+outbox:
+  relay:
+    enabled: true
+    topic: inventory.events              # 本服务拥有的主题
+    interval-ms: 200
+    batch-size: 100
+    send-timeout-ms: 5000
