@@ -28,7 +28,7 @@ An order starts as `PENDING` and ends as `CONFIRMED` or `CANCELLED`. Orders left
 
 ## Tech stack
 
-Java 21, Spring Boot 4.1, Kafka (KRaft), MySQL 8.4, Redis, Flyway, Testcontainers 2, Maven multi-module
+Java 21, Spring Boot 4.1, Kafka (KRaft), MySQL 8.4, Flyway, Testcontainers 2, Maven multi-module
 
 ## Run locally
 
